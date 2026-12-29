@@ -1,0 +1,111 @@
+
+SOURCE: Python Official Documentation
+REFERENCE: https://docs.python.org/3/tutorial/
+TOPIC: PYTHON FUNCTIONS
+
+1. FUNCTION DEFINITION
+
+A function is a reusable block of code that performs
+a specific task.
+
+In Python, a function is defined using the def keyword.
+
+Example:
+
+def greet():
+    print("Hello, Python!")
+
+greet()
+
+The function name is greet.
+The function is called using its name followed by parentheses.
+
+2. PARAMETERS AND ARGUMENTS
+
+Parameters are variables defined in a function declaration.
+Arguments are the actual values passed to a function
+when it is called.
+
+Example:
+
+def greet(name):
+    print("Hello,", name)
+
+greet("Alice")
+
+In this example, name is a parameter
+and "Alice" is an argument.
+
+3. RETURN VALUES
+
+The return statement sends a result back
+from a function to the caller.
+
+Example:
+
+def add(a, b):
+    result = a + b
+    return result
+
+total = add(5, 3)
+print(total)
+
+Output:
+8
+
+A function without an explicit return statement
+returns None by default.
+
+4. DEFAULT PARAMETERS
+
+A function parameter can have a default value.
+The default value is used when an argument is not provided.
+
+Example:
+
+def greet(name="Student"):
+    print("Hello,", name)
+
+greet()
+greet("Alice")
+
+Output:
+Hello, Student
+Hello, Alice
+
+5. KEYWORD ARGUMENTS
+
+Keyword arguments specify parameter names
+when calling a function.
+
+Example:
+
+def introduce(name, age):
+    print(name, age)
+
+introduce(age=20, name="Alice")
+
+Keyword arguments make function calls
+more readable.
+
+6. VARIABLE SCOPE
+
+The scope of a variable determines where
+the variable can be accessed.
+
+A local variable is defined inside a function
+and is normally accessible only within that function.
+
+Example:
+
+def calculate():
+    result = 10
+    print(result)
+
+calculate()
+
+The variable result is local to the function calculate.
+
+REFERENCE:
+Python Official Documentation - https://docs.python.org/3/tutorial/
+

@@ -1,0 +1,112 @@
+
+SOURCE: Python Official Documentation
+REFERENCE: https://docs.python.org/3/tutorial/
+TOPIC: CONTROL FLOW
+
+1. CONDITIONAL STATEMENTS
+
+Conditional statements allow a program to execute
+different blocks of code depending on conditions.
+
+Python uses if, elif, and else statements.
+
+Example:
+
+age = 18
+
+if age >= 18:
+    print("Adult")
+else:
+    print("Minor")
+
+The elif statement checks another condition
+when the previous condition is false.
+
+Example:
+
+score = 85
+
+if score >= 90:
+    print("Excellent")
+elif score >= 70:
+    print("Good")
+else:
+    print("Needs improvement")
+
+2. FOR LOOPS
+
+A for loop is used to iterate over a sequence,
+such as a list, tuple, or string.
+
+Example:
+
+fruits = ["apple", "banana", "orange"]
+
+for fruit in fruits:
+    print(fruit)
+
+The range() function generates a sequence of numbers.
+
+Example:
+
+for i in range(5):
+    print(i)
+
+Output:
+0
+1
+2
+3
+4
+
+3. WHILE LOOPS
+
+A while loop executes a block of code
+as long as its condition is true.
+
+Example:
+
+count = 1
+
+while count <= 5:
+    print(count)
+    count += 1
+
+The loop stops when the condition becomes false.
+
+4. BREAK AND CONTINUE
+
+The break statement terminates the current loop.
+
+Example:
+
+for number in range(10):
+    if number == 5:
+        break
+    print(number)
+
+The continue statement skips the current iteration
+and continues with the next iteration.
+
+Example:
+
+for number in range(5):
+    if number == 2:
+        continue
+    print(number)
+
+5. NESTED LOOPS
+
+A nested loop is a loop placed inside another loop.
+
+Example:
+
+for i in range(3):
+    for j in range(2):
+        print(i, j)
+
+Nested loops are useful when processing
+two-dimensional data or combinations of elements.
+
+REFERENCE:
+Python Official Documentation - https://docs.python.org/3/tutorial/

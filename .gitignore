@@ -1,0 +1,20 @@
+.env
+__pycache__/
+.venv/
+venv/
+*.pyc
+# Environment
+.env
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Test files
+test_*.py
+evaluation_questions.py
+
+# Old entry point
+main.py

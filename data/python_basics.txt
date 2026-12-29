@@ -1,0 +1,117 @@
+
+SOURCE: Python Official Documentation
+REFERENCE: https://docs.python.org/3/tutorial/
+TOPIC: PYTHON BASICS
+
+1. VARIABLES
+
+Variables are names used to refer to objects or values in Python.
+Python does not require explicit variable declarations.
+A variable is created when a value is assigned to it.
+
+Example:
+name = "Alice"
+age = 20
+price = 19.5
+
+In this example, name stores a string, age stores an integer,
+and price stores a floating-point number.
+
+2. DATA TYPES
+
+Python provides several built-in data types.
+
+- int: represents integer numbers.
+- float: represents decimal numbers.
+- str: represents text strings.
+- bool: represents Boolean values (True or False).
+
+Example:
+age = 20
+height = 1.65
+name = "Alice"
+is_student = True
+
+The type() function can be used to identify the type of an object.
+
+Example:
+print(type(age))
+print(type(name))
+
+3. TYPE CONVERSION
+
+Type conversion changes a value from one data type to another.
+
+Common conversion functions include:
+- int(): converts a value to an integer.
+- float(): converts a value to a floating-point number.
+- str(): converts a value to a string.
+
+Example:
+number = "25"
+converted_number = int(number)
+
+print(converted_number + 5)
+
+Output:
+30
+
+4. OPERATORS
+
+Python supports several categories of operators.
+
+Arithmetic operators:
++ addition
+- subtraction
+* multiplication
+/ division
+// floor division
+% modulo
+** exponentiation
+
+Comparison operators:
+== equal to
+!= not equal to
+> greater than
+< less than
+>= greater than or equal to
+<= less than or equal to
+
+Logical operators:
+and
+or
+not
+
+Example:
+a = 10
+b = 5
+
+print(a + b)
+print(a > b)
+print(a > 0 and b > 0)
+
+5. COMMENTS
+
+Comments are used to explain Python code.
+A single-line comment begins with the # symbol.
+
+Example:
+# This is a comment
+age = 20
+
+Comments are ignored by the Python interpreter.
+
+6. INPUT AND OUTPUT
+
+The print() function displays information.
+The input() function receives data from the user.
+
+Example:
+name = input("Enter your name: ")
+print("Hello,", name)
+
+The input() function returns a string.
+Type conversion is needed when numerical input is required.
+
+REFERENCE:
+Python Official Documentation - https://docs.python.org/3/tutorial/

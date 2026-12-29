@@ -1,0 +1,121 @@
+
+SOURCE: Python Official Documentation
+REFERENCE: https://docs.python.org/3/tutorial/
+TOPIC: PYTHON DATA STRUCTURES
+
+1. LIST
+
+A list is an ordered and mutable collection of elements.
+A list can contain elements of different data types.
+Lists allow duplicate values.
+
+Example:
+
+fruits = ["apple", "banana", "orange"]
+
+print(fruits[0])
+
+fruits.append("mango")
+fruits.remove("banana")
+
+print(fruits)
+
+Common list methods:
+- append(): adds an element to the end.
+- remove(): removes a specified element.
+- pop(): removes and returns an element.
+- sort(): sorts the elements.
+- reverse(): reverses the order of elements.
+
+2. TUPLE
+
+A tuple is an ordered and immutable collection.
+Once a tuple is created, its elements cannot be changed.
+
+Example:
+
+colors = ("red", "green", "blue")
+
+print(colors[0])
+print(len(colors))
+
+Tuples allow duplicate values.
+
+3. SET
+
+A set is an unordered collection of unique elements.
+Sets do not allow duplicate values.
+
+Example:
+
+numbers = {1, 2, 3, 3, 4}
+
+print(numbers)
+
+The set contains only unique values.
+
+Common set operations:
+- add(): adds an element.
+- remove(): removes an element.
+- union(): combines two sets.
+- intersection(): returns common elements.
+- difference(): returns elements in one set but not another.
+
+Example:
+
+set_a = {1, 2, 3}
+set_b = {3, 4, 5}
+
+print(set_a.union(set_b))
+print(set_a.intersection(set_b))
+
+4. DICTIONARY
+
+A dictionary stores data in key-value pairs.
+Each key must be unique.
+
+Dictionaries are mutable.
+
+Example:
+
+student = {
+    "name": "Alice",
+    "age": 20,
+    "major": "Computer Science"
+}
+
+print(student["name"])
+
+student["age"] = 21
+student["university"] = "ABC University"
+
+Common dictionary methods:
+- keys(): returns all keys.
+- values(): returns all values.
+- items(): returns key-value pairs.
+- get(): retrieves a value using a key.
+
+5. COMPARISON OF DATA STRUCTURES
+
+List:
+- Ordered
+- Mutable
+- Allows duplicate values
+
+Tuple:
+- Ordered
+- Immutable
+- Allows duplicate values
+
+Set:
+- Unordered
+- Mutable
+- Does not allow duplicate values
+
+Dictionary:
+- Stores key-value pairs
+- Mutable
+- Keys must be unique
+
+REFERENCE:
+Python Official Documentation - https://docs.python.org/3/tutorial/

@@ -1,0 +1,124 @@
+
+SOURCE: Python Official Documentation
+REFERENCE: https://docs.python.org/3/tutorial/
+TOPIC: OBJECT-ORIENTED PROGRAMMING IN PYTHON
+
+1. INTRODUCTION TO OOP
+
+Object-Oriented Programming (OOP) is a programming
+paradigm based on classes and objects.
+
+OOP helps organize code into reusable structures.
+
+The main concepts include:
+- Classes
+- Objects
+- Attributes
+- Methods
+- Inheritance
+
+2. CLASSES
+
+A class is a blueprint used to create objects.
+
+In Python, a class is defined using the class keyword.
+
+Example:
+
+class Student:
+    pass
+
+The Student class is a simple class definition.
+
+3. OBJECTS
+
+An object is an instance of a class.
+
+Objects can have attributes and methods.
+
+Example:
+
+class Student:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+student1 = Student("Alice", 20)
+
+print(student1.name)
+print(student1.age)
+
+The __init__() method initializes object attributes.
+The self parameter refers to the current instance.
+
+4. ATTRIBUTES AND METHODS
+
+Attributes represent data associated with an object.
+Methods are functions defined inside a class.
+
+Example:
+
+class Student:
+    def __init__(self, name):
+        self.name = name
+
+    def introduce(self):
+        print("My name is", self.name)
+
+
+student1 = Student("Alice")
+student1.introduce()
+
+In this example:
+- name is an instance attribute.
+- introduce() is an instance method.
+
+5. INHERITANCE
+
+Inheritance allows a class to reuse attributes
+and methods from another class.
+
+The existing class is called the parent class.
+The new class is called the child class.
+
+Example:
+
+class Animal:
+    def speak(self):
+        print("Animal makes a sound")
+
+class Dog(Animal):
+    def bark(self):
+        print("Woof!")
+
+dog = Dog()
+dog.speak()
+dog.bark()
+
+The Dog class inherits the speak() method
+from the Animal class.
+
+6. METHOD OVERRIDING
+
+Method overriding occurs when a child class
+provides its own implementation of a method
+defined in the parent class.
+
+Example:
+
+class Animal:
+    def speak(self):
+        print("Animal sound")
+
+class Dog(Animal):
+    def speak(self):
+        print("Woof!")
+
+dog = Dog()
+dog.speak()
+
+Output:
+Woof!
+
+REFERENCE:
+Python Official Documentation - https://docs.python.org/3/tutorial/
