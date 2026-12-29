@@ -207,6 +207,19 @@ with st.sidebar:
     st.divider()
 
     st.markdown("### 🧭 Navigation")
+    st.divider()
+
+    st.markdown("### 🌐 Answer Language")
+
+    answer_language = st.selectbox(
+        "Choose response language",
+        options=["English", "Vietnamese"],
+        format_func=lambda x: (
+            "🇬🇧 English" if x == "English"
+            else "🇻🇳 Tiếng Việt"
+        ),
+        key="answer_language"
+    )
 
     page = st.radio(
         "Choose a page",
@@ -444,17 +457,25 @@ if page == "Chat with AI":
 
                 if not retrieved_documents:
 
-                    answer = (
-                        "I do not have enough information to answer "
-                        "this question based on my current Python "
-                        "knowledge base. 🌱"
-                    )
+                    if answer_language == "Vietnamese":
+                        answer = (
+                            "Xin lỗi, mình chưa có đủ thông tin "
+                            "trong cơ sở dữ liệu Python hiện tại "
+                            "để trả lời câu hỏi này. 🌱"
+                        )
+                    else:
+                        answer = (
+                            "I do not have enough information to answer "
+                            "this question based on my current Python "
+                            "knowledge base. 🌱"
+                        )
 
                 else:
                     answer = generate_answer(
-                        question,
-                        retrieved_documents
-                    )
+                    question,
+                    retrieved_documents,
+                    language=answer_language
+                )
 
                 sources = [
                     {

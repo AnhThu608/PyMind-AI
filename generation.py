@@ -18,12 +18,13 @@ if not api_key:
 client = genai.Client(api_key=api_key)
 
 #Nhận dữ liệu từ Retrieval
-def generate_answer(question, retrieved_documents): #hàm nhận 2 tham số, question-c/hỏi ng dùng, retrieval_doc-ds chunks FAISS tìm đc
+
+def generate_answer(question, retrieved_documents, language="English"):
     """
     Generate an answer using Gemini based on retrieved documents.
+    The user can choose English or Vietnamese.
     """
-#Tạo context
-    # Combine retrieved chunks into context
+
     context = ""
 
     for i, result in enumerate(retrieved_documents, 1):
@@ -32,8 +33,20 @@ def generate_answer(question, retrieved_documents): #hàm nhận 2 tham số, qu
         context += f"\nDocument {i}:\n"
         context += chunk["text"] + "\n"
         context += f"Source: {chunk['source']}\n"
-#Tạo Prompt
-    # Create prompt
+
+    if language == "Vietnamese":
+        language_instruction = """
+Answer entirely in Vietnamese.
+Explain Python concepts clearly and naturally in Vietnamese.
+Keep Python keywords, function names, and code unchanged.
+"""
+    else:
+        language_instruction = """
+Answer entirely in English.
+Use clear and simple English to explain Python concepts.
+Keep Python keywords, function names, and code unchanged.
+"""
+
     prompt = f"""
 You are a Python programming tutor.
 
@@ -43,7 +56,8 @@ provided in the context below.
 If the context does not contain enough information,
 clearly say that you do not have enough information.
 
-Explain the answer clearly and simply.
+{language_instruction}
+
 Use Python code examples when appropriate.
 
 CONTEXT:
@@ -54,8 +68,7 @@ QUESTION:
 
 ANSWER:
 """
-#Gọi Gemini
-    # Generate answer using Gemini
+
     response = client.models.generate_content(
         model="gemini-3.5-flash-lite",
         contents=prompt
