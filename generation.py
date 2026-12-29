@@ -7,15 +7,14 @@ from google import genai
 # Load API key
 load_dotenv()
 
-api_key = st.secrets.get(
-    "GEMINI_API_KEY",
-    os.getenv("GEMINI_API_KEY")
-)
+try:
+    api_key = st.secrets["GEMINI_API_KEY"]
+except Exception:
+    api_key = os.getenv("GEMINI_API_KEY")
 
 if not api_key:
-    raise ValueError("Missing GEMINI_API_KEY in .env")
+    raise ValueError("Missing GEMINI_API_KEY in .env or Streamlit Secrets")
 
-# Initialize Gemini client
 client = genai.Client(api_key=api_key)
 
 #Nhận dữ liệu từ Retrieval
