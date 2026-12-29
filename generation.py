@@ -4,7 +4,7 @@ import streamlit as st
 from dotenv import load_dotenv
 from google import genai
 
-# Load API key
+# Load API key from Streamlit Secrets or local .env
 load_dotenv()
 
 try:
@@ -13,16 +13,62 @@ except Exception:
     api_key = os.getenv("GEMINI_API_KEY")
 
 if not api_key:
-    raise ValueError("Missing GEMINI_API_KEY in .env or Streamlit Secrets")
+    raise ValueError(
+        "Missing GEMINI_API_KEY in .env or Streamlit Secrets"
+    )
 
 client = genai.Client(api_key=api_key)
 
-#Nhận dữ liệu từ Retrieval
+MODEL_NAME = "gemini-3.5-flash-lite"
 
-def generate_answer(question, retrieved_documents, language="English"):
+
+def translate_question_to_english(question):
     """
-    Generate an answer using Gemini based on retrieved documents.
-    The user can choose English or Vietnamese.
+    Convert a question into English for retrieval
+    from the English Python knowledge base.
+
+    If the question is already in English,
+    return it unchanged.
+    """
+
+    prompt = f"""
+Convert the following question into clear, concise English
+for searching an English-language Python programming
+knowledge base.
+
+If the question is already in English, return it unchanged.
+
+Preserve Python technical terms, identifiers,
+keywords, and function names.
+
+Return ONLY the converted question.
+Do not answer the question.
+
+Question:
+{question}
+"""
+
+    response = client.models.generate_content(
+        model=MODEL_NAME,
+        contents=prompt
+    )
+
+    translated = (response.text or "").strip()
+
+    if not translated:
+        return question
+
+    return translated
+
+
+def generate_answer(
+    question,
+    retrieved_documents,
+    language="English"
+):
+    """
+    Generate an answer using Gemini based only
+    on the retrieved document chunks.
     """
 
     context = ""
@@ -37,14 +83,16 @@ def generate_answer(question, retrieved_documents, language="English"):
     if language == "Vietnamese":
         language_instruction = """
 Answer entirely in Vietnamese.
-Explain Python concepts clearly and naturally in Vietnamese.
-Keep Python keywords, function names, and code unchanged.
+Explain Python concepts clearly and naturally.
+Keep Python keywords, identifiers, function names,
+and code examples unchanged.
 """
     else:
         language_instruction = """
 Answer entirely in English.
-Use clear and simple English to explain Python concepts.
-Keep Python keywords, function names, and code unchanged.
+Use clear and simple English.
+Keep Python keywords, identifiers, function names,
+and code examples unchanged.
 """
 
     prompt = f"""
@@ -53,8 +101,11 @@ You are a Python programming tutor.
 Answer the user's question using ONLY the information
 provided in the context below.
 
+Do not invent facts that are not supported by the context.
+
 If the context does not contain enough information,
-clearly say that you do not have enough information.
+clearly say that there is not enough information
+in the provided documents.
 
 {language_instruction}
 
@@ -70,8 +121,15 @@ ANSWER:
 """
 
     response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
+        model=MODEL_NAME,
         contents=prompt
     )
 
-    return response.text
+    answer = (response.text or "").strip()
+
+    if not answer:
+        return (
+            "I could not generate an answer. Please try again."
+        )
+
+    return answer

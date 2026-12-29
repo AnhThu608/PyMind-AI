@@ -1,4 +1,5 @@
 
+import textwrap
 import streamlit as st
 
 st.set_page_config(
@@ -8,48 +9,53 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-import streamlit as st
 from data_loader import load_documents, create_chunks
 from embedding import create_embeddings, embed_question
 from vector_store import create_vector_store, search_documents
-from generation import generate_answer
+from generation import (
+    generate_answer,
+    translate_question_to_english
+)
 
 
 # ==========================================
-# 1. CUSTOM CSS
+# 1. HTML RENDER HELPER
 # ==========================================
 
-st.markdown("""
+def render_html(content):
+    """Render HTML without accidental Markdown code blocks."""
+    st.markdown(
+        textwrap.dedent(content).strip(),
+        unsafe_allow_html=True
+    )
+
+
+# ==========================================
+# 2. CUSTOM CSS
+# ==========================================
+
+render_html("""
 <style>
-
-/* Main background */
 .stApp {
     background: linear-gradient(135deg, #f5faf3 0%, #edf7ee 100%);
 }
 
-/* Main content */
 .block-container {
     padding-top: 2rem;
     padding-bottom: 2rem;
     max-width: 1200px;
 }
 
-/* Sidebar */
 section[data-testid="stSidebar"] {
     background: linear-gradient(180deg, #e5f4e6 0%, #f3faf1 100%);
     border-right: 1px solid #d4e9d5;
 }
 
-section[data-testid="stSidebar"] h1 {
-    color: #175b35;
-}
-
-/* Headings */
+section[data-testid="stSidebar"] h1,
 h1, h2, h3 {
     color: #174c30;
 }
 
-/* Buttons */
 .stButton > button {
     background: linear-gradient(135deg, #238348, #126437);
     color: white;
@@ -63,25 +69,17 @@ h1, h2, h3 {
 .stButton > button:hover {
     background: linear-gradient(135deg, #36a45e, #197844);
     color: white;
-    border: none;
     transform: translateY(-2px);
 }
 
-/* Chat input */
-.stChatInput textarea {
-    background-color: white;
-}
-
-/* Chat messages */
 [data-testid="stChatMessage"] {
-    background-color: rgba(255,255,255,0.82);
+    background-color: rgba(255,255,255,0.88);
     border: 1px solid #e0eee0;
     border-radius: 18px;
     padding: 15px;
     margin-bottom: 12px;
 }
 
-/* Custom cards */
 .topic-card {
     background: white;
     border: 1px solid #dcebdd;
@@ -93,7 +91,7 @@ h1, h2, h3 {
 
 .topic-card:hover {
     border-color: #79bd85;
-    box-shadow: 0 5px 18px rgba(35, 110, 60, 0.10);
+    box-shadow: 0 5px 18px rgba(35,110,60,0.10);
     transform: translateY(-3px);
 }
 
@@ -114,7 +112,6 @@ h1, h2, h3 {
     margin-top: 5px;
 }
 
-/* Hero */
 .hero {
     background: linear-gradient(120deg, #174c32, #287d4b);
     border-radius: 22px;
@@ -134,7 +131,6 @@ h1, h2, h3 {
     font-size: 16px;
 }
 
-/* Status */
 .status {
     display: inline-block;
     background: #dff5e4;
@@ -145,54 +141,46 @@ h1, h2, h3 {
     font-weight: 700;
 }
 
-/* Footer */
 .footer {
     text-align: center;
     color: #829786;
     font-size: 12px;
     padding: 25px 0 5px 0;
 }
-
 </style>
-""", unsafe_allow_html=True)
+""")
 
 
 # ==========================================
-# 2. LOAD RAG SYSTEM
+# 3. LOAD RAG SYSTEM
 # ==========================================
 
 @st.cache_resource(show_spinner=False)
 def initialize_system():
 
     documents = load_documents()
-
     chunks = create_chunks(documents)
-
     embeddings = create_embeddings(chunks)
-
     index = create_vector_store(embeddings)
 
     return documents, chunks, index
 
 
 # ==========================================
-# 3. INITIALIZE SESSION STATE
+# 4. SESSION STATE
 # ==========================================
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-if "page" not in st.session_state:
-    st.session_state.page = "Chat with AI"
-
 
 # ==========================================
-# 4. SIDEBAR
+# 5. SIDEBAR
 # ==========================================
 
 with st.sidebar:
 
-    st.markdown("""
+    render_html("""
     <div style="text-align:center; padding:15px 5px;">
         <div style="font-size:45px;">🐍</div>
         <h1 style="font-size:27px; margin:0;">
@@ -202,12 +190,11 @@ with st.sidebar:
             Python Knowledge Assistant
         </p>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     st.divider()
 
     st.markdown("### 🧭 Navigation")
-    st.divider()
 
     st.markdown("### 🌐 Answer Language")
 
@@ -245,21 +232,19 @@ with st.sidebar:
     ]
 
     for icon, topic in topics:
-        st.markdown(
-            f"""
-            <div style="
-                background:#e2f2e3;
-                padding:10px 12px;
-                border-radius:10px;
-                margin-bottom:8px;
-                color:#28633b;
-                font-weight:600;
-                font-size:14px;">
-                {icon} &nbsp; {topic}
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+
+        render_html(f"""
+        <div style="
+            background:#e2f2e3;
+            padding:10px 12px;
+            border-radius:10px;
+            margin-bottom:8px;
+            color:#28633b;
+            font-weight:600;
+            font-size:14px;">
+            {icon} &nbsp; {topic}
+        </div>
+        """)
 
     st.divider()
 
@@ -267,7 +252,7 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
 
-    st.markdown("""
+    render_html("""
     <div style="
         background:#d9efdc;
         padding:14px;
@@ -275,23 +260,26 @@ with st.sidebar:
         margin-top:20px;">
         <b style="color:#205b35;">🌱 Learning tip</b>
         <p style="font-size:12px; color:#58745e;">
-        Ask specific questions to get more relevant
-        explanations from the Python knowledge base.
+            Ask specific questions to get more relevant
+            explanations from the Python knowledge base.
         </p>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
 
 # ==========================================
-# 5. CHAT PAGE
+# 6. CHAT PAGE
 # ==========================================
 
 if page == "Chat with AI":
 
-    st.markdown("""
+    render_html("""
     <div class="hero">
-        <div style="font-size:13px; font-weight:700;
-                    letter-spacing:2px; color:#b9e9c5;">
+        <div style="
+            font-size:13px;
+            font-weight:700;
+            letter-spacing:2px;
+            color:#b9e9c5;">
             🌿 AI POWERED LEARNING
         </div>
         <h1>Let's explore Python!</h1>
@@ -300,23 +288,22 @@ if page == "Chat with AI":
             Ask questions and learn programming step by step.
         </p>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
-    # Load data and initialize FAISS
+    # Initialize RAG system
     try:
-        with st.spinner("🌱 Preparing your Python knowledge base..."):
+        with st.spinner(
+            "🌱 Preparing your Python knowledge base..."
+        ):
             documents, chunks, index = initialize_system()
 
-        st.markdown(
-            f"""
-            <div class="status">
-                ● SYSTEM READY &nbsp; | &nbsp;
-                {len(documents)} DOCUMENTS &nbsp; | &nbsp;
-                {len(chunks)} CHUNKS
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+        render_html(f"""
+        <div class="status">
+            ● SYSTEM READY &nbsp; | &nbsp;
+            {len(documents)} DOCUMENTS &nbsp; | &nbsp;
+            {len(chunks)} CHUNKS
+        </div>
+        """)
 
     except Exception as e:
         st.error(f"Unable to initialize the RAG system: {e}")
@@ -324,7 +311,7 @@ if page == "Chat with AI":
 
     st.write("")
 
-    # Welcome area
+    # Welcome page
     if not st.session_state.messages:
 
         st.markdown("### 👋 Welcome to PyMind AI!")
@@ -339,7 +326,7 @@ if page == "Chat with AI":
         col1, col2, col3 = st.columns(3)
 
         with col1:
-            st.markdown("""
+            render_html("""
             <div class="topic-card">
                 <div class="topic-icon">🐍</div>
                 <div class="topic-title">Python Basics</div>
@@ -347,10 +334,10 @@ if page == "Chat with AI":
                     Variables, data types and operators.
                 </div>
             </div>
-            """, unsafe_allow_html=True)
+            """)
 
         with col2:
-            st.markdown("""
+            render_html("""
             <div class="topic-card">
                 <div class="topic-icon">🔀</div>
                 <div class="topic-title">Control Flow</div>
@@ -358,10 +345,10 @@ if page == "Chat with AI":
                     Conditions, loops and decisions.
                 </div>
             </div>
-            """, unsafe_allow_html=True)
+            """)
 
         with col3:
-            st.markdown("""
+            render_html("""
             <div class="topic-card">
                 <div class="topic-icon">🧱</div>
                 <div class="topic-title">Data Structures</div>
@@ -369,14 +356,14 @@ if page == "Chat with AI":
                     Lists, tuples and dictionaries.
                 </div>
             </div>
-            """, unsafe_allow_html=True)
+            """)
 
         st.write("")
 
         col4, col5 = st.columns(2)
 
         with col4:
-            st.markdown("""
+            render_html("""
             <div class="topic-card">
                 <div class="topic-icon">⚙️</div>
                 <div class="topic-title">Functions</div>
@@ -384,18 +371,20 @@ if page == "Chat with AI":
                     Reusable blocks of Python code.
                 </div>
             </div>
-            """, unsafe_allow_html=True)
+            """)
 
         with col5:
-            st.markdown("""
+            render_html("""
             <div class="topic-card">
                 <div class="topic-icon">🧩</div>
-                <div class="topic-title">Object-Oriented Programming</div>
+                <div class="topic-title">
+                    Object-Oriented Programming
+                </div>
                 <div class="topic-desc">
                     Classes, objects and inheritance.
                 </div>
             </div>
-            """, unsafe_allow_html=True)
+            """)
 
         st.write("")
 
@@ -403,18 +392,23 @@ if page == "Chat with AI":
             "💡 Example: What is the difference between a list and a tuple?"
         )
 
-    # Display chat history
+    # Display conversation history
     for message in st.session_state.messages:
 
         with st.chat_message(
             message["role"],
-            avatar="🌿" if message["role"] == "assistant" else "👤"
+            avatar=(
+                "🌿" if message["role"] == "assistant"
+                else "👤"
+            )
         ):
 
             st.markdown(message["content"])
 
-            # Display retrieved sources
-            if message["role"] == "assistant" and message.get("sources"):
+            if (
+                message["role"] == "assistant"
+                and message.get("sources")
+            ):
 
                 with st.expander(
                     f"📚 Retrieved Sources ({len(message['sources'])})"
@@ -422,12 +416,11 @@ if page == "Chat with AI":
 
                     for source in message["sources"]:
 
-                        st.markdown(
-                            f"**📄 {source['source']}**"
-                        )
+                        st.markdown(f"**📄 {source['source']}**")
 
                         st.caption(
-                            f"FAISS distance: {source['distance']:.4f}"
+                            f"FAISS distance: "
+                            f"{source['distance']:.4f}"
                         )
 
     # Chat input
@@ -437,24 +430,33 @@ if page == "Chat with AI":
 
     if question:
 
-        # Display user question
         st.session_state.messages.append({
             "role": "user",
             "content": question
         })
 
-        # Retrieve and generate
         with st.spinner("🌿 PyMind AI is thinking..."):
 
             try:
-                question_vector = embed_question(question)
 
+                # Step 1: Translate question for retrieval
+                retrieval_question = (
+                    translate_question_to_english(question)
+                )
+
+                # Step 2: Create question embedding
+                question_vector = embed_question(
+                    retrieval_question
+                )
+
+                # Step 3: Retrieve relevant chunks
                 retrieved_documents = search_documents(
                     index,
                     question_vector,
                     chunks
                 )
 
+                # Step 4: Generate answer
                 if not retrieved_documents:
 
                     if answer_language == "Vietnamese":
@@ -465,18 +467,20 @@ if page == "Chat with AI":
                         )
                     else:
                         answer = (
-                            "I do not have enough information to answer "
-                            "this question based on my current Python "
-                            "knowledge base. 🌱"
+                            "I do not have enough information "
+                            "to answer this question based on "
+                            "my current Python knowledge base. 🌱"
                         )
 
                 else:
-                    answer = generate_answer(
-                    question,
-                    retrieved_documents,
-                    language=answer_language
-                )
 
+                    answer = generate_answer(
+                        question,
+                        retrieved_documents,
+                        language=answer_language
+                    )
+
+                # Step 5: Save retrieved sources
                 sources = [
                     {
                         "source": result["chunk"]["source"],
@@ -487,10 +491,16 @@ if page == "Chat with AI":
 
             except Exception as e:
 
-                answer = (
-                    "Sorry, an error occurred while processing "
-                    "your question. Please try again."
-                )
+                if answer_language == "Vietnamese":
+                    answer = (
+                        "Xin lỗi, đã xảy ra lỗi khi xử lý câu hỏi. "
+                        "Em hãy thử lại nhé."
+                    )
+                else:
+                    answer = (
+                        "Sorry, an error occurred while "
+                        "processing your question. Please try again."
+                    )
 
                 sources = []
 
@@ -506,12 +516,12 @@ if page == "Chat with AI":
 
 
 # ==========================================
-# 6. ABOUT PAGE
+# 7. ABOUT PAGE
 # ==========================================
 
 elif page == "About the System":
 
-    st.markdown("""
+    render_html("""
     <div class="hero">
         <h1>About PyMind AI 🌿</h1>
         <p>
@@ -519,7 +529,7 @@ elif page == "About the System":
             powered by Retrieval-Augmented Generation.
         </p>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     st.markdown("### 🎯 Project Overview")
 
@@ -544,17 +554,15 @@ elif page == "About the System":
 
     for title, description in steps:
 
-        st.markdown(
-            f"""
-            <div class="topic-card" style="min-height:auto; margin-bottom:10px;">
-                <b style="color:#24633a;">{title}</b>
-                <div style="color:#6c826f; font-size:14px;">
-                    {description}
-                </div>
+        render_html(f"""
+        <div class="topic-card"
+             style="min-height:auto; margin-bottom:10px;">
+            <b style="color:#24633a;">{title}</b>
+            <div style="color:#6c826f; font-size:14px;">
+                {description}
             </div>
-            """,
-            unsafe_allow_html=True
-        )
+        </div>
+        """)
 
     st.markdown("### 🛠️ Technologies")
 
@@ -568,12 +576,12 @@ elif page == "About the System":
 
 
 # ==========================================
-# 7. EVALUATION RESULTS PAGE
+# 8. EVALUATION RESULTS PAGE
 # ==========================================
 
 elif page == "Evaluation Results":
 
-    st.markdown("""
+    render_html("""
     <div class="hero">
         <h1>Evaluation Results 📊</h1>
         <p>
@@ -581,7 +589,7 @@ elif page == "Evaluation Results":
             on the independent test set.
         </p>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     st.markdown("### Best Threshold")
 
@@ -615,13 +623,13 @@ elif page == "Evaluation Results":
 
 
 # ==========================================
-# 8. FOOTER
+# 9. FOOTER
 # ==========================================
 
-st.markdown("""
+render_html("""
 <div class="footer">
     🌿 PyMind AI — Python Knowledge Assistant
     <br>
     Powered by RAG · FAISS · Gemini
 </div>
-""", unsafe_allow_html=True)
+""")
